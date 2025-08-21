@@ -1,0 +1,38 @@
+@page "/"
+@using EventHub.Models
+@inject NavigationManager Nav
+
+<h1>Events</h1>
+
+<input @oninput="OnSearchChanged" placeholder="Search events..." />
+<ul>
+    @foreach (var e in Filtered)
+    {
+        <li>
+            <a @onclick="() => Nav.NavigateTo($"/event/{e.Id}")">@e.Title</a>
+            <small>@e.Date:d • @e.Location</small>
+        </li>
+    }
+</ul>
+
+@code {
+    private List<EventModel> Events = new()
+    {
+        new() { Id=1, Title="Conf 2025", Location="NYC" },
+        new() { Id=2, Title="Dev Summit", Location="Remote" }
+    };
+    private IEnumerable<EventModel> Filtered => string.IsNullOrWhiteSpace(q)
+        ? Events : Events.Where(e => e.Title.Contains(q, StringComparison.OrdinalIgnoreCase));
+
+    string? q;
+    System.Timers.Timer? timer;
+
+    void OnSearchChanged(ChangeEventArgs e)
+    {
+        timer?.Stop();
+        q = e.Value?.ToString();
+        timer ??= new System.Timers.Timer(180) { AutoReset = false }; // debounce
+        timer.Elapsed += (_, __) => InvokeAsync(StateHasChanged);
+        timer.Start();
+    }
+}

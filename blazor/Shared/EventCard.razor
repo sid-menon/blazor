@@ -1,0 +1,26 @@
+@using EventHub.Models
+@inherits ComponentBase
+
+<div class="card">
+    <div><label>Title</label>
+        <InputText @bind-Value="Event.Title" /></div>
+
+    <div><label>Date</label>
+        <InputDate @bind-Value="Event.Date" /></div>
+
+    <div><label>Location</label>
+        <InputText @bind-Value="Event.Location" /></div>
+
+    <div><label>Capacity</label>
+        <InputNumber @bind-Value="Event.Capacity" /></div>
+
+    <div><label>Description</label>
+        <InputTextArea @bind-Value="Event.Description" /></div>
+
+    <button class="btn" @onclick="OnAttend">Mark Attendance</button>
+</div>
+
+@code {
+    [Parameter] public EventModel Event { get; set; } = new();
+    [Parameter] public EventCallback OnAttend { get; set; }
+}

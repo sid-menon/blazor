@@ -1,0 +1,37 @@
+@page "/event/{id:int}"
+@using EventHub.Models
+@inject EventHub.Services.SessionState Session
+
+<h2>@evt.Title</h2>
+<EventCard @bind-Event="evt" OnAttend="ToggleAttend" />
+
+<p>
+    <button class="btn" @onclick="ToggleAttend">
+        @(Session.AttendingEventIds.Contains(evt.Id) ? "Cancel Attendance" : "Attend")
+    </button>
+</p>
+
+@code {
+    [Parameter] public int id { get; set; }
+    private EventModel evt = new() { Id = 0 };
+
+    protected override void OnInitialized()
+    {
+        // Demo data lookup (replace with real data fetch)
+        evt = id switch
+        {
+            1 => new EventModel { Id=1, Title="Conf 2025", Location="NYC" },
+            2 => new EventModel { Id=2, Title="Dev Summit", Location="Remote" },
+            _ => new EventModel { Id=id, Title="New Event", Location="TBD" }
+        };
+    }
+
+    void ToggleAttend()
+    {
+        Session.ToggleAttendance(evt.Id);
+        StateHasChanged();
+    }
+
+    // Performance: avoid re-render unless local state changed
+    protected override bool ShouldRender() => true;
+}

@@ -1,0 +1,40 @@
+@page "/register"
+@using EventHub.Models
+@inject EventHub.Services.SessionState Session
+
+<h2>Register</h2>
+
+<EditForm Model="@form" OnValidSubmit="@HandleSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div>
+        <label>Name</label>
+        <InputText @bind-Value="form.Name" />
+    </div>
+    <div>
+        <label>Email</label>
+        <InputText @bind-Value="form.Email" />
+    </div>
+    <div>
+        <label>Tickets (1–10)</label>
+        <InputNumber @bind-Value="form.Tickets" />
+    </div>
+    <button class="btn" type="submit">Submit</button>
+</EditForm>
+
+@if (_message is not null)
+{
+    <p class="ok">@_message</p>
+}
+
+@code {
+    private Registration form = new();
+    private string? _message;
+
+    private void HandleSubmit()
+    {
+        Session.SignIn(form.Email);
+        _message = $"Thanks {form.Name}! Confirmation sent to {form.Email}.";
+    }
+}

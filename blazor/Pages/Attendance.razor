@@ -1,0 +1,22 @@
+@page "/attendance"
+@inject EventHub.Services.SessionState Session
+
+<h2>Attendance Tracker</h2>
+
+@if (Session.AttendingEventIds.Count == 0)
+{
+    <p>No events in your list yet.</p>
+}
+else
+{
+    <ul>
+        @foreach (var id in Session.AttendingEventIds)
+        {
+            <li>Event #@id <button @onclick="() => Remove(id)">Remove</button></li>
+        }
+    </ul>
+}
+
+@code {
+    void Remove(int id) => Session.ToggleAttendance(id);
+}
